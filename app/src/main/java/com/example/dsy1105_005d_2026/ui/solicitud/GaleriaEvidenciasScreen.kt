@@ -46,14 +46,7 @@ fun GaleriaEvidenciasScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text("Galería de evidencias") },
-                navigationIcon = {
-                    IconButton(onClick = onVolver) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
-                    }
-                }
-            )
+            com.example.dsy1105_005d_2026.ui.components.BarraSuperior("Galería de evidencias", onVolver)
         }
     ) { padding ->
         if (evidencias.isEmpty() && escaneos.isEmpty()) {

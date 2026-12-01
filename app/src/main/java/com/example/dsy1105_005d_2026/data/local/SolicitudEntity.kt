@@ -13,9 +13,12 @@ data class SolicitudEntity(
     val servicio: String,
     val evidenciaUri: String?,
     val estado: String,
-    val fecha: Long,
-    // Campos nuevos para los 3 perfiles
-    val prioridad: String = "Media",          // la define el administrador
-    val tecnicoCorreo: String? = null,        // técnico asignado por el administrador
-    val clienteCorreo: String = ""            // cliente que creó la solicitud
+    val fecha: Long,                               // fecha y hora de creación
+    val prioridad: String = "Media",               // la define el administrador
+    val tecnicoCorreo: String? = null,             // responsable asignado por el administrador
+    val clienteCorreo: String = "",                // cliente que creó la solicitud
+    val fechaActualizacion: Long = 0L,             // última actualización (cualquier cambio)
+    val resolucion: String? = null,                // solución que registra el técnico
+    val fechaResolucion: Long? = null,             // cuándo quedó "Resuelta"
+    val motivoCancelacion: String? = null          // obligatorio al cancelar
 )

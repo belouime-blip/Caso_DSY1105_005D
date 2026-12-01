@@ -2,11 +2,14 @@ package com.example.dsy1105_005d_2026.ui.catalogo
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -21,18 +24,29 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import coil.compose.AsyncImage
 import com.example.dsy1105_005d_2026.ui.theme.ColoresApp
-import com.example.dsy1105_005d_2026.viewmodel.PostViewModel
+import com.example.dsy1105_005d_2026.viewmodel.CatalogoViewModel
 
-/** Catálogo externo de servicios: los datos llegan desde la API REST usando Retrofit. */
+/** Nombre en español de cada categoría que entrega la API. */
+fun nombreCategoria(categoria: String): String = when (categoria) {
+    "laptops" -> "Notebook"
+    "smartphones" -> "Teléfono"
+    "tablets" -> "Tablet"
+    else -> categoria
+}
+
+/** Catálogo de equipos con soporte: los datos llegan desde la API DummyJSON usando Retrofit. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PostScreen(viewModel: PostViewModel = viewModel()) {
-    val posts by viewModel.postList.collectAsState()
+fun CatalogoScreen(onVolver: () -> Unit = {}, viewModel: CatalogoViewModel = viewModel()) {
+    val equipos by viewModel.equipos.collectAsState()
     val cargando by viewModel.cargando.collectAsState()
     val error by viewModel.error.collectAsState()
     val mensajeError = error
@@ -41,13 +55,7 @@ fun PostScreen(viewModel: PostViewModel = viewModel()) {
         Scaffold(
             containerColor = MaterialTheme.colorScheme.background,
             topBar = {
-                TopAppBar(
-                    title = { Text("Catálogo de servicios") },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        titleContentColor = MaterialTheme.colorScheme.onPrimary
-                    )
-                )
+                com.example.dsy1105_005d_2026.ui.components.BarraSuperior("Equipos con soporte", onVolver)
             }
         ) { padding ->
             Column(
@@ -63,7 +71,7 @@ fun PostScreen(viewModel: PostViewModel = viewModel()) {
                 if (mensajeError != null) {
                     Text(mensajeError, color = MaterialTheme.colorScheme.primary)
                     Button(
-                        onClick = viewModel::fetchPosts,
+                        onClick = viewModel::cargarEquipos,
                         modifier = Modifier.padding(vertical = 8.dp)
                     ) {
                         Text("Reintentar")
@@ -71,22 +79,41 @@ fun PostScreen(viewModel: PostViewModel = viewModel()) {
                 }
 
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(posts, key = { it.id }) { post ->
+                    items(equipos, key = { it.id }) { equipo ->
                         Card(
                             modifier = Modifier.fillMaxWidth(),
                             colors = CardDefaults.cardColors(containerColor = Color.White),
                             elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
                         ) {
-                            Column(modifier = Modifier.padding(14.dp)) {
-                                Text(
-                                    text = "Título: ${post.title}",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold
+                            Row(
+                                modifier = Modifier.padding(12.dp),
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                AsyncImage(
+                                    model = equipo.thumbnail,
+                                    contentDescription = equipo.title,
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier
+                                        .size(72.dp)
+                                        .clip(RoundedCornerShape(8.dp))
                                 )
-                                Text(
-                                    text = post.body,
-                                    style = MaterialTheme.typography.bodyMedium
-                                )
+                                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text(
+                                        text = equipo.title,
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                    Text(
+                                        text = "${nombreCategoria(equipo.category)} · ${equipo.brand ?: "Sin marca"}",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                    Text(
+                                        text = equipo.description,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        maxLines = 3
+                                    )
+                                }
                             }
                         }
                     }

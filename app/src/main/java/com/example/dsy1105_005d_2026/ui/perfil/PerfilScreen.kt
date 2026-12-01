@@ -34,6 +34,7 @@ import com.example.dsy1105_005d_2026.viewmodel.PerfilViewModel
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PerfilScreen(
+    onVolver: () -> Unit,
     vm: PerfilViewModel = viewModel(factory = AppViewModelFactory(LocalContext.current))
 ) {
     val state = vm.uiState
@@ -42,13 +43,7 @@ fun PerfilScreen(
         Scaffold(
             containerColor = MaterialTheme.colorScheme.background,
             topBar = {
-                TopAppBar(
-                    title = { Text("Mi perfil") },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        titleContentColor = MaterialTheme.colorScheme.onPrimary
-                    )
-                )
+                com.example.dsy1105_005d_2026.ui.components.BarraSuperior("Mi perfil", onVolver)
             }
         ) { padding ->
             Column(

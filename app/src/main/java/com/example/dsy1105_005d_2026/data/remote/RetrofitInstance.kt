@@ -5,7 +5,7 @@ import retrofit2.converter.gson.GsonConverterFactory
 
 /** Crea una sola instancia de Retrofit para toda la app. */
 object RetrofitInstance {
-    private const val BASE_URL = "https://jsonplaceholder.typicode.com/"
+    private const val BASE_URL = "https://dummyjson.com/"
 
     val api: ApiService by lazy {
         Retrofit.Builder()

@@ -18,13 +18,12 @@ class SolicitudRepository(
 
     suspend fun buscarPorCodigo(codigo: String): SolicitudEntity? = dao.obtenerPorCodigo(codigo)
 
-    /** Inserta o actualiza y devuelve el id de la fila (útil al crear una solicitud nueva). */
-    suspend fun guardar(solicitud: SolicitudEntity): Long = dao.guardar(solicitud)
-
-    suspend fun eliminar(id: Int) {
-        dao.eliminar(id)
-        historialDao.eliminarPorSolicitud(id)
-    }
+    /**
+     * Inserta o actualiza y devuelve el id de la fila (útil al crear una solicitud nueva).
+     * Siempre deja marcada la fecha de última actualización.
+     */
+    suspend fun guardar(solicitud: SolicitudEntity): Long =
+        dao.guardar(solicitud.copy(fechaActualizacion = System.currentTimeMillis()))
 
     fun historial(solicitudId: Int): Flow<List<HistorialEntity>> =
         historialDao.observarPorSolicitud(solicitudId)
@@ -33,7 +32,12 @@ class SolicitudRepository(
         solicitudId: Int,
         autor: String,
         texto: String,
-        fotoUri: String? = null
+        fotoUri: String? = null,
+        accion: String = "Comentario",
+        perfil: String = "",
+        estadoAnterior: String? = null,
+        estadoNuevo: String? = null,
+        interno: Boolean = false
     ) {
         historialDao.insertar(
             HistorialEntity(
@@ -41,7 +45,12 @@ class SolicitudRepository(
                 fecha = System.currentTimeMillis(),
                 autor = autor,
                 texto = texto,
-                fotoUri = fotoUri
+                fotoUri = fotoUri,
+                accion = accion,
+                perfil = perfil,
+                estadoAnterior = estadoAnterior,
+                estadoNuevo = estadoNuevo,
+                interno = interno
             )
         )
     }

@@ -15,9 +15,9 @@ CUENTAS DE PRUEBA (clave 123456)
 PRUEBAS UNITARIAS (carpeta app/src/test)
 - Desde Android Studio: clic derecho sobre la carpeta "test" > Run Tests
 - Por consola: ./gradlew testDebugUnitTest
-Prueba de UI (necesita emulador): app/src/androidTest/.../PostScreenTest.kt
+Pruebas Android (necesitan emulador): app/src/androidTest/ -> CatalogoScreenTest, WhatsAppSimuladoTest, SolicitudRoomTest
 
-API EXTERNA: https://jsonplaceholder.typicode.com/posts (catálogo de servicios, vía Retrofit)
+API EXTERNA: https://dummyjson.com/products/category/{laptops|smartphones|tablets} (equipos con soporte, vía Retrofit)
 
 Para la explicación completa del proyecto (arquitectura, flujo, pruebas, qué modificar en la defensa)
 lee EXPLICACION_DEFENSA.md

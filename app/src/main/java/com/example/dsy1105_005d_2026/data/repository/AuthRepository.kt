@@ -50,7 +50,10 @@ class AuthRepository(private val dao: UsuarioDao) {
             UsuarioEntity(nombre = "Andrés", apellido = "Muñoz", correo = "admin@duoc.cl",
                 clave = CLAVE_DEMO, direccion = "Oficina central", rol = Rol.ADMINISTRADOR.name),
             UsuarioEntity(nombre = "Felipe", apellido = "Soto", correo = "tecnico@duoc.cl",
-                clave = CLAVE_DEMO, direccion = "Soporte en terreno", rol = Rol.TECNICO.name)
+                clave = CLAVE_DEMO, direccion = "Soporte en terreno", rol = Rol.TECNICO.name),
+            // Segundo técnico: permite demostrar la reasignación y el resumen por responsable
+            UsuarioEntity(nombre = "Valentina", apellido = "Díaz", correo = "tecnico2@duoc.cl",
+                clave = CLAVE_DEMO, direccion = "Soporte remoto", rol = Rol.TECNICO.name)
         )
     }
 }

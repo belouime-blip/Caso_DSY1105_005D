@@ -31,6 +31,7 @@ import com.example.dsy1105_005d_2026.viewmodel.SolicitudViewModel
 @Composable
 fun QrScannerScreen(
     onEncontrado: (Int) -> Unit,
+    onVolver: () -> Unit,
     vm: SolicitudViewModel = viewModel()
 ) {
     val context = LocalContext.current
@@ -46,7 +47,7 @@ fun QrScannerScreen(
     }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Leer código QR") }) }
+        topBar = { com.example.dsy1105_005d_2026.ui.components.BarraSuperior("Buscar solicitud por QR", onVolver) }
     ) { padding ->
         Column(
             modifier = Modifier

@@ -32,14 +32,20 @@ import com.example.dsy1105_005d_2026.viewmodel.RegistroViewModel
 @Composable
 fun RegistroScreen(
     onRegistrado: () -> Unit,
+    onVolver: () -> Unit,
     vm: RegistroViewModel = viewModel(factory = AppViewModelFactory(LocalContext.current))
 ) {
     val state = vm.uiState
     val context = LocalContext.current
 
     MaterialTheme(colorScheme = ColoresApp) {
+        androidx.compose.material3.Scaffold(
+            containerColor = MaterialTheme.colorScheme.background,
+            topBar = { com.example.dsy1105_005d_2026.ui.components.BarraSuperior("Registro", onVolver) }
+        ) { padding ->
         Column(
             modifier = Modifier
+                .padding(padding)
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.background)
                 .verticalScroll(rememberScrollState())
@@ -129,4 +135,5 @@ fun RegistroScreen(
             }
         }
     }
+}
 }

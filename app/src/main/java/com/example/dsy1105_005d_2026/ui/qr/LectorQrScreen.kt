@@ -55,6 +55,7 @@ import com.example.dsy1105_005d_2026.viewmodel.QrViewModel
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LectorQrScreen(
+    onVolver: () -> Unit,
     viewModel: QrViewModel = viewModel(factory = AppViewModelFactory(LocalContext.current))
 ) {
     val context = LocalContext.current
@@ -89,7 +90,7 @@ fun LectorQrScreen(
     }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Lector QR") }) }
+        topBar = { com.example.dsy1105_005d_2026.ui.components.BarraSuperior("Lector QR", onVolver) }
     ) { innerPadding ->
         Column(
             modifier = Modifier

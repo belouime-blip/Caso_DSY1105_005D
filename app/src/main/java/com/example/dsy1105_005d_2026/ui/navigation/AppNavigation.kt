@@ -1,5 +1,6 @@
 package com.example.dsy1105_005d_2026.ui.navigation
 
+import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavController
 import androidx.navigation.NavType
@@ -8,8 +9,9 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.dsy1105_005d_2026.data.session.SesionManager
-import com.example.dsy1105_005d_2026.ui.catalogo.PostScreen
+import com.example.dsy1105_005d_2026.ui.catalogo.CatalogoScreen
 import com.example.dsy1105_005d_2026.ui.perfiles.AdminHomeScreen
+import com.example.dsy1105_005d_2026.ui.perfiles.FiltroInicio
 import com.example.dsy1105_005d_2026.ui.perfiles.ClienteHomeScreen
 import com.example.dsy1105_005d_2026.ui.perfiles.TecnicoHomeScreen
 import com.example.dsy1105_005d_2026.ui.perfil.PerfilScreen
@@ -34,6 +36,15 @@ private fun cerrarSesion(navController: NavController) {
 @Composable
 fun AppNavigation() {
     val navController = rememberNavController()
+    val volver: () -> Unit = { navController.navigateUp() }
+
+    // Abre la lista con filtros (por ejemplo desde el resumen del inicio: "Atrasadas", "Recibida", etc.)
+    fun abrirLista(f: FiltroInicio) {
+        navController.navigate(
+            "lista?estado=${Uri.encode(f.estado)}&prioridad=${Uri.encode(f.prioridad)}" +
+                "&responsable=${Uri.encode(f.responsable)}&atrasadas=${f.atrasadas}"
+        )
+    }
 
     NavHost(navController = navController, startDestination = "login") {
 
@@ -43,14 +54,14 @@ fun AppNavigation() {
         }
 
         composable("registro") {
-            RegistroScreen(onRegistrado = { navController.popBackStack() })
+            RegistroScreen(onRegistrado = volver, onVolver = volver)
         }
 
         // ---------- Una página por perfil (el login navega aquí según el rol) ----------
         composable("cliente_home") {
             ClienteHomeScreen(
                 onNuevaSolicitud = { navController.navigate("form/0") },
-                onMisSolicitudes = { navController.navigate("lista") },
+                onVerSolicitudes = ::abrirLista,
                 onCatalogo = { navController.navigate("catalogo") },
                 onLectorQr = { navController.navigate("lector_qr") },
                 onPerfil = { navController.navigate("perfil") },
@@ -61,7 +72,7 @@ fun AppNavigation() {
 
         composable("admin_home") {
             AdminHomeScreen(
-                onTodasLasSolicitudes = { navController.navigate("lista") },
+                onVerSolicitudes = ::abrirLista,
                 onLectorQr = { navController.navigate("lector_qr") },
                 onPerfil = { navController.navigate("perfil") },
                 onGaleria = { navController.navigate("galeria") },
@@ -71,7 +82,7 @@ fun AppNavigation() {
 
         composable("tecnico_home") {
             TecnicoHomeScreen(
-                onMisAsignadas = { navController.navigate("lista") },
+                onVerSolicitudes = ::abrirLista,
                 onLectorQr = { navController.navigate("lector_qr") },
                 onPerfil = { navController.navigate("perfil") },
                 onGaleria = { navController.navigate("galeria") },
@@ -79,20 +90,32 @@ fun AppNavigation() {
             )
         }
 
-        composable("perfil") { PerfilScreen() }
+        composable("perfil") { PerfilScreen(onVolver = volver) }
 
-        composable("galeria") {
-            GaleriaEvidenciasScreen(onVolver = { navController.popBackStack() })
-        }
+        composable("galeria") { GaleriaEvidenciasScreen(onVolver = volver) }
 
-        composable("catalogo") { PostScreen() }
+        composable("catalogo") { CatalogoScreen(onVolver = volver) }
 
         // ---------- Solicitudes (la lista se filtra sola según el perfil) ----------
-        composable("lista") {
+        composable(
+            route = "lista?estado={estado}&prioridad={prioridad}&responsable={responsable}&atrasadas={atrasadas}",
+            arguments = listOf(
+                navArgument("estado") { type = NavType.StringType; defaultValue = "" },
+                navArgument("prioridad") { type = NavType.StringType; defaultValue = "" },
+                navArgument("responsable") { type = NavType.StringType; defaultValue = "" },
+                navArgument("atrasadas") { type = NavType.BoolType; defaultValue = false }
+            )
+        ) { entry ->
+            val args = entry.arguments
             ListaSolicitudesScreen(
                 onAgregar = { navController.navigate("form/0") },
                 onSeleccionar = { navController.navigate("detalle/$it") },
-                onEscanear = { navController.navigate("qr") }
+                onEscanear = { navController.navigate("qr") },
+                onVolver = volver,
+                estadoInicial = args?.getString("estado").orEmpty(),
+                prioridadInicial = args?.getString("prioridad").orEmpty(),
+                responsableInicial = args?.getString("responsable").orEmpty(),
+                atrasadasInicial = args?.getBoolean("atrasadas") ?: false
             )
         }
 
@@ -103,7 +126,7 @@ fun AppNavigation() {
             DetalleSolicitudScreen(
                 id = entry.arguments?.getInt("id") ?: 0,
                 onEditar = { navController.navigate("form/$it") },
-                onEliminado = { navController.popBackStack() }
+                onVolver = volver
             )
         }
 
@@ -113,12 +136,13 @@ fun AppNavigation() {
                     navController.navigate("detalle/$id") {
                         popUpTo("qr") { inclusive = true }
                     }
-                }
+                },
+                onVolver = volver
             )
         }
 
         composable("lector_qr") {
-            LectorQrScreen()
+            LectorQrScreen(onVolver = volver)
         }
 
         composable(
@@ -127,7 +151,8 @@ fun AppNavigation() {
         ) { entry ->
             SolicitudFormScreen(
                 id = entry.arguments?.getInt("id") ?: 0,
-                onGuardado = { navController.popBackStack() }
+                onGuardado = volver,
+                onVolver = volver
             )
         }
     }

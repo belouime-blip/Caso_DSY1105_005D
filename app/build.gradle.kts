@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -19,8 +21,25 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // Firma del APK release. Los datos del keystore van en keystore.properties (raíz del proyecto),
+    // que NO se sube a GitHub. Si el archivo no existe, el release se compila sin firmar.
+    val propsFirma = Properties()
+    val archivoFirma = rootProject.file("keystore.properties")
+    if (archivoFirma.exists()) archivoFirma.inputStream().use { propsFirma.load(it) }
+    signingConfigs {
+        if (propsFirma.isNotEmpty()) {
+            create("release") {
+                storeFile = rootProject.file(propsFirma.getProperty("storeFile"))
+                storePassword = propsFirma.getProperty("storePassword")
+                keyAlias = propsFirma.getProperty("keyAlias")
+                keyPassword = propsFirma.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            if (propsFirma.isNotEmpty()) signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),

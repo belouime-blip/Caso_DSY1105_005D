@@ -177,28 +177,3 @@ private fun OpcionCard(opcion: OpcionHome) {
     }
 }
 
-/** Panel resumen: cuántas solicitudes hay en cada estado. */
-@Composable
-fun ResumenEstados(titulo: String, solicitudes: List<SolicitudEntity>) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
-    ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            Text(
-                text = "$titulo (${solicitudes.size})",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary
-            )
-            SolicitudFlujo.todosLosEstados.forEach { estado ->
-                val cantidad = solicitudes.count { it.estado == estado }
-                Text("$estado: $cantidad", style = MaterialTheme.typography.bodyMedium)
-            }
-        }
-    }
-}

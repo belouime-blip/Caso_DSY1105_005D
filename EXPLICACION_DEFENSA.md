@@ -29,7 +29,7 @@ Entidades (`AppDatabase`, versión 3): `SolicitudEntity`, `UsuarioEntity` (nombr
 **Se guarda al crear la solicitud** (`SolicitudViewModel.guardar()` → `repo.guardar()` → `SolicitudDao`), junto con la foto (URI) y una línea en el historial. Los QR escaneados se guardan al leerse. **Decisión de diseño:** no se creó microservicio; se sigue trabajando con Room (indicado por el profesor para esta entrega).
 
 ## 5. API externa (Retrofit)
-Catálogo de servicios: `ApiService` (`@GET("posts")`) → `RetrofitInstance` (base `https://jsonplaceholder.typicode.com/`, conversor Gson) → `PostRepository` → `PostViewModel` (`postList`, `cargando`, `error`) → `PostScreen`. Es la misma API del ejemplo del profe. Si no hay internet muestra el error y un botón "Reintentar".
+Equipos con soporte: `ApiService` (`@GET("products/category/{categoria}")`) → `RetrofitInstance` (base `https://dummyjson.com/`, conversor Gson) → `EquipoRepository` (junta laptops, smartphones y tablets) → `CatalogoViewModel` (`equipos`, `cargando`, `error`) → `CatalogoScreen`. Si no hay internet muestra el error y un botón "Reintentar".
 
 ## 6. Cámara, fotos y QR
 - **Foto:** `rememberTomarFoto` pide el permiso de cámara, crea un archivo en `filesDir/evidencias` y lo expone con `FileProvider`; la URI se guarda en Room. El formulario la usa como evidencia y el técnico como foto de avance.
@@ -44,10 +44,10 @@ Catálogo de servicios: `ApiService` (`@GET("posts")`) → `RetrofitInstance` (b
 |---|---|---|---|
 | 1 | `SolicitudFlujoTest` | Cada perfil ve solo lo suyo; cambios de estado permitidos por perfil; cuándo se puede asignar | nada (lógica pura) |
 | 2 | `AuthRepositoryTest` | Login normaliza correo; credenciales malas → null; correo duplicado; registro fuerza rol Cliente; usuarios demo | `UsuarioDao` |
-| 3 | `PostViewModelTest` | La lista se llena tras `fetchPosts()`; si falla la API queda vacía con mensaje de error | `PostRepository` |
+| 3 | `CatalogoViewModelTest` | El repositorio junta las 3 categorías de la API; si falla queda vacía con mensaje de error | `ApiService` / `EquipoRepository` |
 | 4 | `LoginViewModelTest` | Login correcto entrega el rol y guarda sesión; inválido muestra error; campos vacíos no consultan la BD | `AuthRepository` |
 
-Herramientas: **Kotest** (`StringSpec`, `shouldBe`), **MockK** (`mockk`, `coEvery`, `coVerify`), **coroutines-test** (`setMain`, `runTest`). Ejecutar: `./gradlew testDebugUnitTest`. Hay además una prueba de UI en `androidTest/PostScreenTest.kt` (necesita emulador).
+Herramientas: **Kotest** (`StringSpec`, `shouldBe`), **MockK** (`mockk`, `coEvery`, `coVerify`), **coroutines-test** (`setMain`, `runTest`). Ejecutar: `./gradlew testDebugUnitTest`. Pruebas Android en `androidTest/` (necesitan emulador): `CatalogoScreenTest` (UI del catálogo), `WhatsAppSimuladoTest` (mensaje, Intent y diálogo) y `SolicitudRoomTest` (Room en memoria).
 
 ## 8. Modificación típica en la evaluación: "agrega/cambia el campo apellido"
 Ya existe `apellido`. Si piden otro campo (ej. `telefono`), toca estos 6 puntos en orden:
