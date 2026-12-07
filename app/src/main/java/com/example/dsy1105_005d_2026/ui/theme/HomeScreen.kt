@@ -5,6 +5,9 @@ import androidx.biometric.BiometricPrompt
 import androidx.fragment.app.FragmentActivity
 import androidx.core.content.ContextCompat
 
+import androidx.compose.animation.AnimatedVisibility
+import com.example.dsy1105_005d_2026.ui.components.IconoError
+import com.example.dsy1105_005d_2026.ui.components.MensajeError
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -143,6 +146,8 @@ fun HomeScreen(
                         onValueChange = vm::onCorreoChange,
                         label = { Text("Correo") },
                         singleLine = true,
+                        isError = state.error != null,
+                        trailingIcon = { IconoError(state.error) },
                         modifier = Modifier.fillMaxWidth()
                     )
 
@@ -151,6 +156,7 @@ fun HomeScreen(
                         onValueChange = vm::onPasswordChange,
                         label = { Text("Contraseña") },
                         singleLine = true,
+                        isError = state.error != null,
                         visualTransformation = if (showPass)
                             VisualTransformation.None else PasswordVisualTransformation(),
                         trailingIcon = {
@@ -165,12 +171,9 @@ fun HomeScreen(
                         modifier = Modifier.fillMaxWidth()
                     )
 
-                    if (state.error != null) {
-                        Text(
-                            text = state.error,
-                            color = MaterialTheme.colorScheme.primary,
-                            fontWeight = FontWeight.Bold
-                        )
+                    // El mensaje de error aparece y desaparece con animación
+                    AnimatedVisibility(visible = state.error != null) {
+                        MensajeError(state.error.orEmpty())
                     }
 
                     Button(
@@ -212,6 +215,13 @@ fun HomeScreen(
                     ) {
                         Text("¿No tienes cuenta? Regístrate")
                     }
+
+                    TextButton(
+                        onClick = { navController.navigate("recuperar") },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("¿Olvidaste tu contraseña?")
+                    }
                 }
             }
 
@@ -219,7 +229,7 @@ fun HomeScreen(
 
             Text(
                 text = "Cuentas de prueba (clave 123456):\n" +
-                    "cliente@duoc.cl · admin@duoc.cl · tecnico@duoc.cl",
+                    "cliente@duoc.cl · admin@duoc.cl · tecnico@duoc.cl · supervisor@duoc.cl",
                 style = MaterialTheme.typography.bodySmall
             )
         }

@@ -14,7 +14,3 @@
 .cxx
 local.properties
 
-# Firma del APK release (no subir)
-keystore.properties
-*.jks
-*.keystore

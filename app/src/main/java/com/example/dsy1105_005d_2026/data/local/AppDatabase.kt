@@ -5,7 +5,7 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 
-// version 4: historial con estado anterior/nuevo, perfil y comentarios internos; solicitud con resolución y motivo de cancelación
+// version 5: cuentas demo con el 4º perfil (supervisor). version 4: historial con estado anterior/nuevo, perfil y comentarios internos; solicitud con resolución y motivo de cancelación
 @Database(
     entities = [
         SolicitudEntity::class,
@@ -13,7 +13,7 @@ import androidx.room.RoomDatabase
         HistorialEntity::class,
         EscaneoEntity::class
     ],
-    version = 4,
+    version = 5,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {

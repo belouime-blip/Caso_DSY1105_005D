@@ -1,6 +1,9 @@
 package com.example.dsy1105_005d_2026.ui.registro
 
 import android.widget.Toast
+import androidx.compose.animation.AnimatedVisibility
+import com.example.dsy1105_005d_2026.ui.components.CampoTexto
+import com.example.dsy1105_005d_2026.ui.components.MensajeError
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -68,49 +71,14 @@ fun RegistroScreen(
                     modifier = Modifier.padding(20.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    OutlinedTextField(
-                        value = state.nombre,
-                        onValueChange = vm::onNombreChange,
-                        label = { Text("Nombre") },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    OutlinedTextField(
-                        value = state.apellido,
-                        onValueChange = vm::onApellidoChange,
-                        label = { Text("Apellido") },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    OutlinedTextField(
-                        value = state.correo,
-                        onValueChange = vm::onCorreoChange,
-                        label = { Text("Correo") },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    OutlinedTextField(
-                        value = state.clave,
-                        onValueChange = vm::onClaveChange,
-                        label = { Text("Contraseña (mínimo 6 caracteres)") },
-                        singleLine = true,
-                        visualTransformation = PasswordVisualTransformation(),
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    OutlinedTextField(
-                        value = state.direccion,
-                        onValueChange = vm::onDireccionChange,
-                        label = { Text("Dirección") },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
-                    )
+                    CampoTexto(state.nombre, vm::onNombreChange, "Nombre", state.nombreError)
+                    CampoTexto(state.apellido, vm::onApellidoChange, "Apellido", state.apellidoError)
+                    CampoTexto(state.correo, vm::onCorreoChange, "Correo", state.correoError)
+                    CampoTexto(state.clave, vm::onClaveChange, "Contraseña (mínimo 6 caracteres)", state.claveError, esClave = true)
+                    CampoTexto(state.direccion, vm::onDireccionChange, "Dirección (opcional)")
 
-                    if (state.error != null) {
-                        Text(
-                            text = state.error,
-                            color = MaterialTheme.colorScheme.primary,
-                            fontWeight = FontWeight.Bold
-                        )
+                    AnimatedVisibility(visible = state.error != null) {
+                        MensajeError(state.error.orEmpty())
                     }
 
                     Button(

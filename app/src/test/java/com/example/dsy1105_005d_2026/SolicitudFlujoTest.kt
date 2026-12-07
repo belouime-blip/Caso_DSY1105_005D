@@ -108,6 +108,13 @@ class SolicitudFlujoTest : StringSpec({
         Validaciones.errorEvidencia("image/jpeg", 6L * 1024 * 1024)!!.contains("5 MB") shouldBe true
     }
 
+    "el supervisor ve todas las solicitudes pero no puede cambiar estados ni editar" {
+        val supervisor = usuario("supervisor@duoc.cl", Rol.SUPERVISOR)
+        SolicitudFlujo.visiblesPara(lista, supervisor) shouldBe lista
+        SolicitudFlujo.siguientes(SolicitudFlujo.RECIBIDA, Rol.SUPERVISOR).isEmpty() shouldBe true
+        SolicitudFlujo.puedeEditar(SolicitudFlujo.RECIBIDA, Rol.SUPERVISOR) shouldBe false
+    }
+
     "solo se puede asignar técnico antes de que la solicitud esté en proceso" {
         SolicitudFlujo.puedeAsignar(SolicitudFlujo.RECIBIDA) shouldBe true
         SolicitudFlujo.puedeAsignar(SolicitudFlujo.EN_REVISION) shouldBe true

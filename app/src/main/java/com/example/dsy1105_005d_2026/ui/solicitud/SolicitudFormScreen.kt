@@ -29,7 +29,15 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.ui.draw.clip
 import com.example.dsy1105_005d_2026.ui.components.BarraSuperior
+import com.example.dsy1105_005d_2026.ui.components.CampoTexto
+import com.example.dsy1105_005d_2026.ui.components.MensajeError
 import com.example.dsy1105_005d_2026.ui.components.SelectorOpciones
 import com.example.dsy1105_005d_2026.ui.theme.ColoresApp
 import com.example.dsy1105_005d_2026.util.SolicitudFlujo
@@ -108,24 +116,9 @@ fun SolicitudFormScreen(
                     Text("Fecha: ${formatoFecha(state.fecha)}")
                 }
 
-                OutlinedTextField(
-                    value = state.titulo,
-                    onValueChange = vm::onTituloChange,
-                    label = { Text("Título") },
-                    isError = state.tituloError != null,
-                    supportingText = { Text(state.tituloError ?: "") },
-                    modifier = Modifier.fillMaxWidth()
-                )
-
-                OutlinedTextField(
-                    value = state.descripcion,
-                    onValueChange = vm::onDescripcionChange,
-                    label = { Text("Descripción") },
-                    isError = state.descripcionError != null,
-                    supportingText = { Text(state.descripcionError ?: "") },
-                    minLines = 3,
-                    modifier = Modifier.fillMaxWidth()
-                )
+                CampoTexto(state.titulo, vm::onTituloChange, "Título", state.tituloError)
+                CampoTexto(state.descripcion, vm::onDescripcionChange, "Descripción (mínimo 10 caracteres)",
+                    state.descripcionError, lineasMin = 3)
 
                 SelectorOpciones(
                     etiqueta = "Categoría",
@@ -148,16 +141,22 @@ fun SolicitudFormScreen(
                 OutlinedButton(onClick = { selectorImagen.launch("image/*") }, modifier = Modifier.fillMaxWidth()) {
                     Text("Adjuntar imagen (JPG, PNG o WEBP, máx. 5 MB)")
                 }
-                state.evidenciaError?.let {
-                    Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                AnimatedVisibility(visible = state.evidenciaError != null) {
+                    MensajeError(state.evidenciaError.orEmpty())
                 }
 
-                state.evidenciaUri?.let {
+                // La vista previa de la foto aparece con una animación de entrada
+                AnimatedVisibility(
+                    visible = state.evidenciaUri != null,
+                    enter = fadeIn() + expandVertically(),
+                    exit = fadeOut() + shrinkVertically()
+                ) {
                     AsyncImage(
-                        model = it,
+                        model = state.evidenciaUri,
                         contentDescription = "Evidencia",
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.fillMaxWidth().height(200.dp).padding(top = 8.dp)
+                            .clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
                     )
                 }
 

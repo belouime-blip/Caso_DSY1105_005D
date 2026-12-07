@@ -18,6 +18,8 @@ data class PerfilUiState(
     val correo: String = "",
     val rol: String = "",
     val mensaje: String? = null,
+    val nombreError: String? = null,
+    val apellidoError: String? = null,
     val error: String? = null
 )
 
@@ -40,15 +42,17 @@ class PerfilViewModel(
         )
     }
 
-    fun onNombreChange(v: String) { uiState = uiState.copy(nombre = v, mensaje = null, error = null) }
-    fun onApellidoChange(v: String) { uiState = uiState.copy(apellido = v, mensaje = null, error = null) }
+    fun onNombreChange(v: String) { uiState = uiState.copy(nombre = v, mensaje = null, nombreError = null) }
+    fun onApellidoChange(v: String) { uiState = uiState.copy(apellido = v, mensaje = null, apellidoError = null) }
     fun onDireccionChange(v: String) { uiState = uiState.copy(direccion = v, mensaje = null, error = null) }
 
     fun guardar() {
         val actual = SesionManager.usuario.value ?: return
         val s = uiState
-        if (!Validaciones.esNombreValido(s.nombre) || !Validaciones.esNombreValido(s.apellido)) {
-            uiState = s.copy(error = "Nombre y apellido son obligatorios")
+        val nombreError = if (!Validaciones.esNombreValido(s.nombre)) "El nombre es obligatorio (mínimo 2 letras)" else null
+        val apellidoError = if (!Validaciones.esNombreValido(s.apellido)) "El apellido es obligatorio (mínimo 2 letras)" else null
+        if (nombreError != null || apellidoError != null) {
+            uiState = s.copy(nombreError = nombreError, apellidoError = apellidoError, mensaje = null)
             return
         }
         viewModelScope.launch {

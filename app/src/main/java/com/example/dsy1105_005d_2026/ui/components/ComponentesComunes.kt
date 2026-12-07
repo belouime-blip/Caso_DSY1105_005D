@@ -1,8 +1,14 @@
 package com.example.dsy1105_005d_2026.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Error
+import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -86,7 +92,9 @@ fun SelectorOpciones(
             label = { Text(etiqueta) },
             isError = error != null,
             supportingText = if (error != null) ({ Text(error) }) else null,
-            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = abierto) },
+            trailingIcon = {
+                if (error != null) IconoError(error) else ExposedDropdownMenuDefaults.TrailingIcon(expanded = abierto)
+            },
             modifier = Modifier
                 .menuAnchor()
                 .fillMaxWidth()
@@ -102,6 +110,67 @@ fun SelectorOpciones(
                 )
             }
         }
+    }
+}
+
+/**
+ * Campo de texto estándar del formulario: si [error] no es null el borde queda rojo,
+ * aparece el ícono de error al final y el mensaje debajo del campo.
+ * La validación NO se hace aquí: el ViewModel calcula [error] y la pantalla solo lo muestra.
+ */
+@Composable
+fun CampoTexto(
+    valor: String,
+    onCambio: (String) -> Unit,
+    etiqueta: String,
+    error: String? = null,
+    modifier: Modifier = Modifier,
+    esClave: Boolean = false,
+    soloLectura: Boolean = false,
+    lineasMin: Int = 1
+) {
+    OutlinedTextField(
+        value = valor,
+        onValueChange = onCambio,
+        label = { Text(etiqueta) },
+        isError = error != null,
+        supportingText = if (error != null) ({ Text(error) }) else null,
+        trailingIcon = if (error != null) ({ IconoError(error) }) else null,
+        visualTransformation = if (esClave) androidx.compose.ui.text.input.PasswordVisualTransformation()
+        else androidx.compose.ui.text.input.VisualTransformation.None,
+        readOnly = soloLectura,
+        singleLine = lineasMin == 1,
+        minLines = lineasMin,
+        modifier = modifier.fillMaxWidth()
+    )
+}
+
+/** Ícono rojo de error para el final de un campo; no dibuja nada si no hay error. */
+@Composable
+fun IconoError(error: String?) {
+    if (error != null) {
+        Icon(Icons.Default.Error, contentDescription = "Error", tint = MaterialTheme.colorScheme.error)
+    }
+}
+
+/** Mensaje de error con ícono (retroalimentación visual del formulario). */
+@Composable
+fun MensajeError(texto: String) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Icon(Icons.Default.Error, contentDescription = null, tint = MaterialTheme.colorScheme.error,
+            modifier = Modifier.size(18.dp))
+        Text(texto, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.Bold)
+    }
+}
+
+/** Mensaje de éxito con ícono verde. */
+@Composable
+fun MensajeExito(texto: String) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Icon(Icons.Default.CheckCircle, contentDescription = null, tint = Color(0xFF2E7D32),
+            modifier = Modifier.size(18.dp))
+        Text(texto, color = Color(0xFF2E7D32), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
     }
 }
 
@@ -129,13 +198,15 @@ fun colorPrioridad(prioridad: String): Color = when (prioridad) {
 /** Etiqueta pequeña con color (estado, prioridad, "Atrasada", "Interno"...). */
 @Composable
 fun Etiqueta(texto: String, color: Color, modifier: Modifier = Modifier) {
+    // Si cambia el estado, el color pasa suavemente al nuevo en vez de saltar
+    val colorAnimado by androidx.compose.animation.animateColorAsState(color, label = "colorEtiqueta")
     Text(
         text = texto,
         color = Color.White,
         style = MaterialTheme.typography.labelMedium,
         fontWeight = FontWeight.Bold,
         modifier = modifier
-            .background(color, RoundedCornerShape(50))
+            .background(colorAnimado, RoundedCornerShape(50))
             .padding(horizontal = 10.dp, vertical = 3.dp)
     )
 }

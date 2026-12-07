@@ -64,7 +64,8 @@ fun CatalogoScreen(onVolver: () -> Unit = {}, viewModel: CatalogoViewModel = vie
                     .fillMaxSize()
                     .padding(horizontal = 16.dp, vertical = 8.dp)
             ) {
-                if (cargando) {
+                // Loader animado: aparece y desaparece con fundido mientras se consulta la API
+                androidx.compose.animation.AnimatedVisibility(visible = cargando) {
                     CircularProgressIndicator(modifier = Modifier.padding(16.dp))
                 }
 

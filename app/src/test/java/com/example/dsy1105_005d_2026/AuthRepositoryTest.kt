@@ -61,12 +61,12 @@ class AuthRepositoryTest : StringSpec({
         guardado.captured.correo shouldBe "nuevo@duoc.cl"
     }
 
-    "sembrarUsuariosDemo crea las 4 cuentas demo (3 perfiles) solo si la tabla está vacía" {
+    "sembrarUsuariosDemo crea las 5 cuentas demo (4 perfiles) solo si la tabla está vacía" {
         val vacio = mockk<UsuarioDao>()
         coEvery { vacio.contar() } returns 0
         coEvery { vacio.insertar(any()) } returns 1L
         AuthRepository(vacio).sembrarUsuariosDemo()
-        coVerify(exactly = 4) { vacio.insertar(any()) }
+        coVerify(exactly = 5) { vacio.insertar(any()) }
 
         val conDatos = mockk<UsuarioDao>()
         coEvery { conDatos.contar() } returns 3

@@ -72,19 +72,11 @@ fun PerfilScreen(
                             label = { Text("Correo (no editable)") },
                             modifier = Modifier.fillMaxWidth()
                         )
-                        OutlinedTextField(
-                            value = state.nombre,
-                            onValueChange = vm::onNombreChange,
-                            label = { Text("Nombre") },
-                            singleLine = true,
-                            modifier = Modifier.fillMaxWidth()
+                        com.example.dsy1105_005d_2026.ui.components.CampoTexto(
+                            state.nombre, vm::onNombreChange, "Nombre", state.nombreError
                         )
-                        OutlinedTextField(
-                            value = state.apellido,
-                            onValueChange = vm::onApellidoChange,
-                            label = { Text("Apellido") },
-                            singleLine = true,
-                            modifier = Modifier.fillMaxWidth()
+                        com.example.dsy1105_005d_2026.ui.components.CampoTexto(
+                            state.apellido, vm::onApellidoChange, "Apellido", state.apellidoError
                         )
                         OutlinedTextField(
                             value = state.direccion,
@@ -94,19 +86,12 @@ fun PerfilScreen(
                             modifier = Modifier.fillMaxWidth()
                         )
 
-                        if (state.error != null) {
-                            Text(
-                                text = state.error,
-                                color = MaterialTheme.colorScheme.primary,
-                                fontWeight = FontWeight.Bold
-                            )
+                        androidx.compose.animation.AnimatedVisibility(visible = state.error != null) {
+                            com.example.dsy1105_005d_2026.ui.components.MensajeError(state.error.orEmpty())
                         }
-                        if (state.mensaje != null) {
-                            Text(
-                                text = state.mensaje,
-                                color = MaterialTheme.colorScheme.primary,
-                                fontWeight = FontWeight.Bold
-                            )
+                        // Confirmación animada al guardar
+                        androidx.compose.animation.AnimatedVisibility(visible = state.mensaje != null) {
+                            com.example.dsy1105_005d_2026.ui.components.MensajeExito(state.mensaje.orEmpty())
                         }
 
                         Button(

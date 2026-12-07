@@ -33,9 +33,16 @@ class AuthRepository(private val dao: UsuarioDao) {
 
     suspend fun actualizarPerfil(usuario: UsuarioEntity) = dao.actualizar(usuario)
 
+    /** Recuperación de contraseña: guarda la nueva clave. Devuelve false si el correo no existe. */
+    suspend fun cambiarClave(correo: String, nuevaClave: String): Boolean {
+        val usuario = dao.obtenerPorCorreo(correo.trim().lowercase()) ?: return false
+        dao.actualizar(usuario.copy(clave = nuevaClave))
+        return true
+    }
+
     fun tecnicos(): Flow<List<UsuarioEntity>> = dao.observarPorRol(Rol.TECNICO.name)
 
-    /** Crea los 3 usuarios de prueba (uno por perfil) la primera vez que se abre la app. */
+    /** Crea las cuentas de prueba (una o más por perfil) la primera vez que se abre la app. */
     suspend fun sembrarUsuariosDemo() {
         if (dao.contar() > 0) return
         USUARIOS_DEMO.forEach { dao.insertar(it) }
@@ -53,7 +60,10 @@ class AuthRepository(private val dao: UsuarioDao) {
                 clave = CLAVE_DEMO, direccion = "Soporte en terreno", rol = Rol.TECNICO.name),
             // Segundo técnico: permite demostrar la reasignación y el resumen por responsable
             UsuarioEntity(nombre = "Valentina", apellido = "Díaz", correo = "tecnico2@duoc.cl",
-                clave = CLAVE_DEMO, direccion = "Soporte remoto", rol = Rol.TECNICO.name)
+                clave = CLAVE_DEMO, direccion = "Soporte remoto", rol = Rol.TECNICO.name),
+            // Cuarto perfil: supervisor de solo lectura
+            UsuarioEntity(nombre = "Rodrigo", apellido = "Pérez", correo = "supervisor@duoc.cl",
+                clave = CLAVE_DEMO, direccion = "Gerencia", rol = Rol.SUPERVISOR.name)
         )
     }
 }

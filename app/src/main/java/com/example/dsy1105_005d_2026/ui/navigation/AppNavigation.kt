@@ -1,6 +1,12 @@
 package com.example.dsy1105_005d_2026.ui.navigation
 
 import android.net.Uri
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import com.example.dsy1105_005d_2026.ui.login.RecuperarClaveScreen
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavController
 import androidx.navigation.NavType
@@ -13,6 +19,7 @@ import com.example.dsy1105_005d_2026.ui.catalogo.CatalogoScreen
 import com.example.dsy1105_005d_2026.ui.perfiles.AdminHomeScreen
 import com.example.dsy1105_005d_2026.ui.perfiles.FiltroInicio
 import com.example.dsy1105_005d_2026.ui.perfiles.ClienteHomeScreen
+import com.example.dsy1105_005d_2026.ui.perfiles.SupervisorHomeScreen
 import com.example.dsy1105_005d_2026.ui.perfiles.TecnicoHomeScreen
 import com.example.dsy1105_005d_2026.ui.perfil.PerfilScreen
 import com.example.dsy1105_005d_2026.ui.qr.LectorQrScreen
@@ -46,7 +53,15 @@ fun AppNavigation() {
         )
     }
 
-    NavHost(navController = navController, startDestination = "login") {
+    // Transiciones suaves al navegar: la pantalla nueva entra desde la derecha y al volver sale hacia la derecha
+    NavHost(
+        navController = navController,
+        startDestination = "login",
+        enterTransition = { slideInHorizontally(tween(300)) { it / 3 } + fadeIn(tween(300)) },
+        exitTransition = { fadeOut(tween(200)) },
+        popEnterTransition = { fadeIn(tween(300)) },
+        popExitTransition = { slideOutHorizontally(tween(300)) { it / 3 } + fadeOut(tween(300)) }
+    ) {
 
         // ---------- Login y registro ----------
         composable("login") {
@@ -55,6 +70,10 @@ fun AppNavigation() {
 
         composable("registro") {
             RegistroScreen(onRegistrado = volver, onVolver = volver)
+        }
+
+        composable("recuperar") {
+            RecuperarClaveScreen(onVolver = volver)
         }
 
         // ---------- Una página por perfil (el login navega aquí según el rol) ----------
@@ -84,6 +103,15 @@ fun AppNavigation() {
             TecnicoHomeScreen(
                 onVerSolicitudes = ::abrirLista,
                 onLectorQr = { navController.navigate("lector_qr") },
+                onPerfil = { navController.navigate("perfil") },
+                onGaleria = { navController.navigate("galeria") },
+                onCerrarSesion = { cerrarSesion(navController) }
+            )
+        }
+
+        composable("supervisor_home") {
+            SupervisorHomeScreen(
+                onVerSolicitudes = ::abrirLista,
                 onPerfil = { navController.navigate("perfil") },
                 onGaleria = { navController.navigate("galeria") },
                 onCerrarSesion = { cerrarSesion(navController) }

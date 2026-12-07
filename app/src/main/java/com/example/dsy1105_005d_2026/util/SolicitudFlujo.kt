@@ -93,12 +93,12 @@ object SolicitudFlujo {
 
     /**
      * Cliente: las suyas (incluye sus borradores). Técnico: las asignadas a él.
-     * Administrador: todas las enviadas. Sin sesión: ninguna.
+     * Administrador y supervisor: todas las enviadas. Sin sesión: ninguna.
      */
     fun visiblesPara(lista: List<SolicitudEntity>, usuario: UsuarioEntity?): List<SolicitudEntity> {
         if (usuario == null) return emptyList()
         return when (Rol.desde(usuario.rol)) {
-            Rol.ADMINISTRADOR -> lista.filter { it.estado != BORRADOR }
+            Rol.ADMINISTRADOR, Rol.SUPERVISOR -> lista.filter { it.estado != BORRADOR }
             Rol.CLIENTE -> lista.filter { it.clienteCorreo.equals(usuario.correo, ignoreCase = true) }
             Rol.TECNICO -> lista.filter {
                 it.estado != BORRADOR && it.tecnicoCorreo.equals(usuario.correo, ignoreCase = true)

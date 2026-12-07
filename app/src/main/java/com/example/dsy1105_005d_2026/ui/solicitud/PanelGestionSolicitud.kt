@@ -1,6 +1,11 @@
 package com.example.dsy1105_005d_2026.ui.solicitud
 
 import android.widget.Toast
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -60,6 +65,7 @@ fun PanelGestionSolicitud(s: SolicitudEntity, vm: SolicitudViewModel) {
         Rol.ADMINISTRADOR -> PanelAdministrador(s, vm)
         Rol.TECNICO -> PanelTecnico(s, vm)
         Rol.CLIENTE -> PanelCliente(s, vm)
+        Rol.SUPERVISOR -> PanelSupervisor()
         null -> Unit
     }
 }
@@ -91,7 +97,8 @@ private fun BarraGuardar(
 ) {
     var confirmar by remember { mutableStateOf(false) }
 
-    if (cambios.isNotEmpty()) {
+    // El resumen de cambios aparece/desaparece animado: retroalimentación de que hay algo por guardar
+    AnimatedVisibility(visible = cambios.isNotEmpty(), enter = fadeIn() + expandVertically(), exit = fadeOut() + shrinkVertically()) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -233,7 +240,7 @@ private fun PanelAdministrador(s: SolicitudEntity, vm: SolicitudViewModel) {
                 onElegir = { estado = it },
                 habilitado = !asignaTecnico
             )
-            if (!asignaTecnico && SolicitudFlujo.requiereMotivo(estado)) {
+            AnimatedVisibility(visible = !asignaTecnico && SolicitudFlujo.requiereMotivo(estado)) {
                 OutlinedTextField(
                     value = motivo,
                     onValueChange = { motivo = it },
@@ -312,7 +319,7 @@ private fun PanelTecnico(s: SolicitudEntity, vm: SolicitudViewModel) {
             )
         }
 
-        if (SolicitudFlujo.requiereResolucion(estado)) {
+        AnimatedVisibility(visible = SolicitudFlujo.requiereResolucion(estado)) {
             OutlinedTextField(
                 value = resolucion,
                 onValueChange = { resolucion = it },
@@ -468,6 +475,17 @@ private fun PanelCliente(s: SolicitudEntity, vm: SolicitudViewModel) {
             onCerrar = { verWhatsApp = false }
         )
     }
+}
+
+// ============================================================ SUPERVISOR
+
+/** El supervisor audita: ve todo (incluidos los comentarios internos) pero no modifica nada. */
+@Composable
+private fun PanelSupervisor() {
+    TarjetaSeccion(
+        titulo = "Modo supervisión",
+        ayuda = "Perfil de solo lectura: puedes revisar datos, responsables e historial completo, pero no modificar la solicitud."
+    ) {}
 }
 
 // ============================================================ HISTORIAL

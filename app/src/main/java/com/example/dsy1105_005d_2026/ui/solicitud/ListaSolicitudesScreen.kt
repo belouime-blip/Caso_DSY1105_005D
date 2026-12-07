@@ -90,6 +90,7 @@ fun ListaSolicitudesScreen(
     val titulo = when (rol) {
         Rol.ADMINISTRADOR -> "Gestión de solicitudes"
         Rol.TECNICO -> "Mis asignadas"
+        Rol.SUPERVISOR -> "Supervisión de solicitudes"
         else -> "Mis solicitudes"
     }
     val estadosFiltro = if (rol == Rol.CLIENTE) listOf(SolicitudFlujo.BORRADOR) + SolicitudFlujo.todosLosEstados
@@ -153,7 +154,7 @@ fun ListaSolicitudesScreen(
                     ChipFiltro("Categoría", filtros.categoria, SolicitudFlujo.categorias.map { it to it }) { v ->
                         vm.actualizarFiltros { it.copy(categoria = v) }
                     }
-                    if (rol == Rol.ADMINISTRADOR) {
+                    if (rol == Rol.ADMINISTRADOR || rol == Rol.SUPERVISOR) {
                         val clientes = visibles.map { it.clienteCorreo }.filter { it.isNotBlank() }.distinct().sorted()
                         ChipFiltro("Cliente", filtros.cliente, clientes.map { it to it }) { v ->
                             vm.actualizarFiltros { it.copy(cliente = v) }
@@ -184,7 +185,9 @@ fun ListaSolicitudesScreen(
                             val atrasada = SolicitudFlujo.estaAtrasada(s)
                             Card(
                                 onClick = { onSeleccionar(s.id) },
+                                // animateItem: las tarjetas se reacomodan con animación al filtrar
                                 modifier = Modifier
+                                    .animateItem()
                                     .fillMaxWidth()
                                     .padding(vertical = 6.dp),
                                 colors = CardDefaults.cardColors(containerColor = Color.White),
@@ -214,7 +217,7 @@ fun ListaSolicitudesScreen(
                                             if (atrasada) Etiqueta("Atrasada", Color(0xFFB71C1C))
                                         }
                                         Text(s.categoria, style = MaterialTheme.typography.bodyMedium)
-                                        if (rol == Rol.ADMINISTRADOR) {
+                                        if (rol == Rol.ADMINISTRADOR || rol == Rol.SUPERVISOR) {
                                             Text(
                                                 "Cliente: ${s.clienteCorreo} · Responsable: ${s.tecnicoCorreo ?: "sin asignar"}",
                                                 style = MaterialTheme.typography.bodySmall
