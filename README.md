@@ -72,5 +72,5 @@ app/src/main/java/com/example/dsy1105_005d_2026/
 - Keystore de prueba creado solo para este proyecto académico.
 
 ## 7. Planificación y trabajo en equipo
-- Tablero Trello: <AGREGAR ENLACE AL TABLERO>
+- Tablero Trello: <[AGREGAR ENLACE AL TABLERO](https://trello.com/invite/b/6b184b9186c501ef4703b53d/ATTI482490342cde611799b4e4723643821e6A96AA4C/dsy1105-gestion-de-solicitudes-ti-eft-2026)>
 - Commits por integrante: <https://github.com/belouime-blip/Caso_DSY1105_005D/graphs/contributors>
